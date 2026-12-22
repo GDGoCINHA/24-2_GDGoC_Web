@@ -1,6 +1,7 @@
 'use client'
 
 import { ACCESS_TOKEN_KEY, readStoredString } from '@/lib/auth/storage'
+import { isSameOrigin } from '@/utils/safeUrl'
 
 export type AuthorizedFetcher = (
   input: RequestInfo | URL,
@@ -45,15 +46,25 @@ const cloneInit = (init?: RequestInit): RequestInit & { headers: Headers } => {
   }
 }
 
+/**
+ * 요청 옵션을 만든다. API 서버(baseURL)와 같은 origin 일 때만 토큰·쿠키를 싣는다 —
+ * 호출부가 실수로 외부 주소를 넘겨도 인증 정보가 제3자에게 가지 않게 하기 위해서다.
+ */
 const makeRequest = (
   input: RequestInfo | URL,
-  init: RequestInit & { headers: Headers }
+  init: RequestInit & { headers: Headers },
+  includeAuth: boolean
 ): { target: RequestInfo | URL; options: RequestInit } => {
+  const accessToken = includeAuth ? readStoredString(ACCESS_TOKEN_KEY) : null
+  if (accessToken && !init.headers.has('Authorization')) {
+    init.headers.set('Authorization', `Bearer ${accessToken}`)
+  }
+
   return {
     target: input,
     options: {
       ...init,
-      credentials: init.credentials ?? 'include'
+      credentials: init.credentials ?? (includeAuth ? 'include' : 'same-origin')
     }
   }
 }
@@ -73,16 +84,10 @@ export const createAuthorizedFetch = ({
   return async (input, init) => {
     const resolvedInput = resolveUrl(input, baseURL)
     const context: FetchContext = { input, init }
+    const includeAuth = isSameOrigin(resolvedInput, baseURL)
 
     const dispatch = async (): Promise<Response> => {
-      const requestInit = cloneInit(init)
-      const accessToken = readStoredString(ACCESS_TOKEN_KEY)
-
-      if (accessToken && !requestInit.headers.has('Authorization')) {
-        requestInit.headers.set('Authorization', `Bearer ${accessToken}`)
-      }
-
-      const { target, options } = makeRequest(resolvedInput, requestInit)
+      const { target, options } = makeRequest(resolvedInput, cloneInit(init), includeAuth)
       return fetch(target, options)
     }
 

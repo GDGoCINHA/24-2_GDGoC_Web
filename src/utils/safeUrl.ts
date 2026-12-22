@@ -83,3 +83,27 @@ export const openExternalUrl = (raw: unknown): boolean => {
   window.open(safeUrl, '_blank', 'noopener,noreferrer')
   return true
 }
+
+const toUrlString = (target: RequestInfo | URL): string | null => {
+  if (typeof target === 'string') return target
+  if (target instanceof URL) return target.href
+  if (typeof Request !== 'undefined' && target instanceof Request) return target.url
+  return null
+}
+
+/**
+ * 요청 대상이 기준 주소와 같은 origin 인지 본다. 인증 토큰처럼 특정 서버에만 보내야 하는
+ * 값을 붙이기 전에 쓴다. 상대 경로는 기준 주소에 붙여 해석하므로 같은 origin 으로 본다.
+ * 기준을 주지 않으면 현재 페이지 origin 을 기준으로 한다. 해석할 수 없으면 안전하게 `false` 다.
+ */
+export const isSameOrigin = (target: RequestInfo | URL, base?: string): boolean => {
+  const targetUrl = toUrlString(target)
+  if (!targetUrl) return false
+
+  try {
+    const baseUrl = new URL(base || currentOrigin(), currentOrigin())
+    return new URL(targetUrl, baseUrl).origin === baseUrl.origin
+  } catch {
+    return false
+  }
+}
