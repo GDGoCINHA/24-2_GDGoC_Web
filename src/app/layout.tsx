@@ -1,7 +1,6 @@
 import * as React from 'react'
 import { Suspense } from 'react'
 import localFont from 'next/font/local'
-import Script from 'next/script'
 import { NextUIProvider } from '@nextui-org/react'
 import DevHeader from '@/components/ui/common/DevHeader'
 
@@ -193,10 +192,6 @@ export default function RootLayout({ children }) {
         style={{ WebkitTextSizeAdjust: '100%' }}
         suppressHydrationWarning
       >
-        <Script
-          src="https://unpkg.com/type-hangul@0.2.4/dist/type-hangul.bundle.js"
-          strategy="beforeInteractive"
-        />
         {(process.env.NEXT_PUBLIC_APP_ENV ?? process.env.NODE_ENV) !== 'production' && (
           <DevHeader />
         )}

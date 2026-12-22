@@ -12,6 +12,7 @@ import {
   ADMIN_ERROR_BANNER,
   ADMIN_GHOST_BUTTON
 } from '@/components/admin/dashboard/adminStyles'
+import SafeExternalLink from '@/components/ui/common/SafeExternalLink'
 import { useAuthenticatedApi } from '@/hooks/useAuthenticatedApi'
 import { deleteClubByStaff, fetchClubDetail, readClubError } from '@/services/club/clubClient'
 import {
@@ -376,15 +377,9 @@ export default function ClubTeamPage() {
             {data.goalEvidenceUrls.length > 0 && (
               <div className="flex flex-wrap gap-2 text-[13px]">
                 {data.goalEvidenceUrls.map((url, index) => (
-                  <a
-                    key={url}
-                    href={url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-admin-accent underline"
-                  >
+                  <SafeExternalLink key={url} href={url} className="text-admin-accent underline">
                     증빙 {index + 1}
-                  </a>
+                  </SafeExternalLink>
                 ))}
               </div>
             )}

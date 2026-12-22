@@ -3,17 +3,25 @@ paths:
   - "src/lib/api/**"
   - "src/app/api/**"
   - "src/types/**"
+  - "src/utils/safeUrl.ts"
+  - "src/components/ui/common/SafeExternalLink.tsx"
 ---
 
 # API 호출부를 건드릴 때
 
-## `src/app/api/`는 죽은 코드다
+## Route Handler를 만들지 마라
 
-`route.ts` 4개가 있지만 전부 `POST` 핸들러다. **static export는 POST Route Handler를 지원하지 않으며**, 실제로 이들을 호출하는 코드도 리포에 없다.
+static export는 Route Handler(`src/app/api/**/route.ts`)를 지원하지 않는다. 예전에 남아 있던 POST 핸들러 4개와 호출처 없는 옛 OAuth 코드(`src/services/auth/signin/`)는 2026-12에 지웠다.
 
-인증 흐름은 이 라우트가 아니라 `src/lib/api/`의 axios 클라이언트가 백엔드를 **직접 호출**하는 방식이다. 액세스 토큰은 localStorage에 저장하고 `Authorization: Bearer`로 보낸다.
+인증 흐름은 `src/lib/api/`의 axios 클라이언트가 백엔드를 **직접 호출**하는 방식이다. 액세스 토큰은 localStorage에 저장하고 `Authorization: Bearer`로 보낸다.
 
-새 API 연동을 만들 때 이 디렉터리를 참고하지 마라. 동작하지 않는 패턴이다.
+## 사용자가 조작할 수 있는 URL은 `src/utils/safeUrl.ts`를 거친다
+
+- 로그인 후 돌아갈 경로 같은 내부 이동: `toSafeInternalPath`
+- 사람이 입력한 외부 링크: `<SafeExternalLink>`(`src/components/ui/common/`) 또는 `openExternalUrl`
+- 토큰을 붙일지 판단: `isSameOrigin` (`authorizedFetch`가 쓴다)
+
+화면 코드에 `startsWith('/')`나 `^https?://` 정규식을 다시 쓰지 않는다. 판정을 한곳에 두어야 우회가 생겼을 때 한 번에 고친다.
 
 ## 인증 요청은 `authorizedClient`를 통한다
 

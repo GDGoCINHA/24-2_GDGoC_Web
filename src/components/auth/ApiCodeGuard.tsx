@@ -5,23 +5,7 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useAuthenticatedApi } from '@/hooks/useAuthenticatedApi'
 import { AuthorizedFetchProvider } from '@/context/AuthorizedFetchProvider'
 import Loader from '@/components/ui/common/Loader'
-
-const toInternalPath = (raw: string): string => {
-  if (raw.startsWith('/') && !raw.startsWith('//')) return raw
-
-  if (typeof window !== 'undefined') {
-    try {
-      const parsed = new URL(raw, window.location.origin)
-      if (parsed.origin === window.location.origin) {
-        return `${parsed.pathname}${parsed.search}${parsed.hash}`
-      }
-    } catch {
-      return '/'
-    }
-  }
-
-  return '/'
-}
+import { toSafeInternalPath } from '@/utils/safeUrl'
 
 /**
  * ApiCodeGuard
@@ -45,7 +29,7 @@ export default function ApiCodeGuard({ requiredRole, requiredTeam = '', nextOver
 
   // next URL 계산 (override > 현재 경로)
   const nextUrl = useMemo(() => {
-    if (nextOverride) return encodeURIComponent(toInternalPath(nextOverride))
+    if (nextOverride) return encodeURIComponent(toSafeInternalPath(nextOverride))
     const q = searchParams?.toString()
     return encodeURIComponent(`${pathname}${q ? `?${q}` : ''}`)
   }, [nextOverride, pathname, searchParams])

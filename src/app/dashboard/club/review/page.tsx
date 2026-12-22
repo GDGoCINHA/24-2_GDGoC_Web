@@ -10,6 +10,7 @@ import {
   ADMIN_ERROR_BANNER,
   ADMIN_GHOST_BUTTON
 } from '@/components/admin/dashboard/adminStyles'
+import SafeExternalLink from '@/components/ui/common/SafeExternalLink'
 import { useAuthenticatedApi } from '@/hooks/useAuthenticatedApi'
 import { readClubError } from '@/services/club/clubClient'
 import {
@@ -170,16 +171,14 @@ export default function ClubReviewPage() {
               {current.photoUrls.length > 0 ? (
                 <div className="grid grid-cols-3 gap-1.5">
                   {current.photoUrls.map((url) => (
-                    <a
+                    <SafeExternalLink
                       key={url}
                       href={url}
-                      target="_blank"
-                      rel="noreferrer"
                       className="aspect-[4/3] overflow-hidden rounded-xl bg-admin-thead"
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={url} alt="" loading="lazy" className="h-full w-full object-cover" />
-                    </a>
+                    </SafeExternalLink>
                   ))}
                 </div>
               ) : (

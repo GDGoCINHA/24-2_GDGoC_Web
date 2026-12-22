@@ -21,31 +21,9 @@ import {
 import { PENDING_SIGNUP_STORAGE_KEY, type PendingSignupPayload } from '@/constant/auth'
 import { unwrapApiResponse } from '@/utils/api/unwrap'
 import { cn } from '@/utils/cn'
+import { toSafeInternalPath } from '@/utils/safeUrl'
 
 const DEFAULT_FALLBACK_ROUTE = '/'
-
-const getSafeNextUrl = (raw: string | null): string => {
-  if (!raw) return DEFAULT_FALLBACK_ROUTE
-
-  try {
-    const decoded = decodeURIComponent(raw)
-    if (decoded.startsWith('/') && !decoded.startsWith('//')) return decoded
-
-    if (typeof window !== 'undefined') {
-      const parsed = new URL(decoded, window.location.origin)
-      if (parsed.origin === window.location.origin) {
-        const nextPath = `${parsed.pathname}${parsed.search}${parsed.hash}`
-        return nextPath.startsWith('/') && !nextPath.startsWith('//')
-          ? nextPath
-          : DEFAULT_FALLBACK_ROUTE
-      }
-    }
-
-    return DEFAULT_FALLBACK_ROUTE
-  } catch {
-    return DEFAULT_FALLBACK_ROUTE
-  }
-}
 
 const isNewUserResponse = (payload: LoginApiResponseBody): payload is LoginNewUserResponse =>
   payload.isNewUser === true
@@ -94,7 +72,7 @@ export default function LoginPage() {
   const { hero } = useLandingContent()
 
   const baseNextUrl = useMemo(
-    () => getSafeNextUrl(searchParams?.get('next') ?? null),
+    () => toSafeInternalPath(searchParams?.get('next'), DEFAULT_FALLBACK_ROUTE),
     [searchParams]
   )
   const [nextOverride, setNextOverride] = useState<string | null>(null)
@@ -240,7 +218,9 @@ export default function LoginPage() {
     const params = new URLSearchParams(hash.replace(/^#/, ''))
     const encodedState = params.get('state')
     const parsedState = deserializeState(encodedState)
-    const stateNext = parsedState?.next ? getSafeNextUrl(parsedState.next) : null
+    const stateNext = parsedState?.next
+      ? toSafeInternalPath(parsedState.next, DEFAULT_FALLBACK_ROUTE)
+      : null
     if (parsedState?.next) {
       setNextOverride(stateNext)
     }

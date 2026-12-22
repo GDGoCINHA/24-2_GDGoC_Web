@@ -25,6 +25,7 @@ import { PENDING_SIGNUP_STORAGE_KEY, type PendingSignupPayload } from '@/constan
 import { usePhoneNumber } from '@/hooks/usePhoneNumber'
 import { unwrapApiResponse } from '@/utils/api/unwrap'
 import { cn } from '@/utils/cn'
+import { toSafeInternalPath } from '@/utils/safeUrl'
 
 const DEFAULT_FALLBACK_ROUTE = '/'
 const STUDENT_ID_PATTERN = /^12\d{6}$/
@@ -43,17 +44,6 @@ const PROGRESS_MESSAGES = [
 
 /** 입력이 멈춘 뒤 중복 확인을 보내기까지 기다리는 시간. */
 const DUPLICATE_CHECK_DELAY_MS = 500
-
-const getSafeNextUrl = (raw: string | null): string => {
-  if (!raw) return DEFAULT_FALLBACK_ROUTE
-
-  try {
-    const decoded = decodeURIComponent(raw)
-    return decoded.startsWith('/') && !decoded.startsWith('//') ? decoded : DEFAULT_FALLBACK_ROUTE
-  } catch {
-    return DEFAULT_FALLBACK_ROUTE
-  }
-}
 
 type DuplicateCheckStatus = 'idle' | 'checking' | 'available' | 'duplicate' | 'unverified' | 'error'
 
@@ -132,7 +122,10 @@ export default function SignupPage() {
   }, [router, isPreview])
 
   const requestedNext = pendingInfo?.next ?? searchParams?.get('next') ?? null
-  const nextUrl = useMemo(() => getSafeNextUrl(requestedNext), [requestedNext])
+  const nextUrl = useMemo(
+    () => toSafeInternalPath(requestedNext, DEFAULT_FALLBACK_ROUTE),
+    [requestedNext]
+  )
 
   const phoneDigits = toDigits(phoneNumber)
 

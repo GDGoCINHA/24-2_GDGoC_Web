@@ -1,20 +1,17 @@
 ---
 paths:
-  - "Dockerfile"
-  - "docker-compose.yml"
-  - "buildspec.yml"
-  - "appspec.yml"
   - ".github/workflows/**"
+  - ".github/dependabot.yml"
   - "next.config.ts"
 ---
 
 # 배포 설정을 건드릴 때
 
-## Docker 관련 파일은 과거 배포 방식의 잔재다
+## 배포 경로는 하나다
 
-`Dockerfile`, `docker-compose.yml`, `appspec.yml`, `buildspec.yml`은 2026-01 이후 방치돼 있고 **현재 배포 경로에서 쓰이지 않는다.** 실제 배포는 GitHub Actions → S3 → CloudFront다.
+GitHub Actions(`.github/workflows/deploy.yml`) → S3 → CloudFront. 과거 Docker·CodeBuild·CodeDeploy 배포 파일(`Dockerfile`, `docker-compose.yml`, `appspec.yml`, `buildspec.yml`, `scripts/deploy.sh`)은 2026-01 이후 쓰이지 않아 2026-12에 지웠다. `Dockerfile`은 `.env`를 이미지 레이어에 넣는 구조였으므로 되살리지 마라.
 
-배포 문제를 디버깅할 때 이 파일들을 보면 엉뚱한 곳을 파게 된다. `.github/workflows/deploy.yml`을 보라.
+워크플로의 `env`에는 코드가 실제로 읽는 `NEXT_PUBLIC_*`만 둔다. `NEXT_PUBLIC_*`는 번들에 그대로 박히므로, 쓰지 않는 키를 넘기면 노출면만 늘어난다.
 
 ## 서버가 없다
 

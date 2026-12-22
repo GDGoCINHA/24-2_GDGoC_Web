@@ -18,6 +18,7 @@ import {
   DUSK_PRIMARY_BUTTON,
   DUSK_TEXTAREA
 } from '@/components/ui/dusk/DuskForm'
+import SafeExternalLink from '@/components/ui/common/SafeExternalLink'
 import { useAuthenticatedApi } from '@/hooks/useAuthenticatedApi'
 import {
   describeUploadError,
@@ -423,11 +424,9 @@ function PostCard({
       {item.imageUrls && item.imageUrls.length > 0 && (
         <div className="grid grid-cols-2 gap-1.5">
           {item.imageUrls.map((url, index) => (
-            <a
+            <SafeExternalLink
               key={url}
               href={url}
-              target="_blank"
-              rel="noreferrer"
               className="aspect-[4/3] overflow-hidden rounded-xl bg-dusk-slot"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -437,7 +436,7 @@ function PostCard({
                 loading="lazy"
                 className="h-full w-full object-cover"
               />
-            </a>
+            </SafeExternalLink>
           ))}
         </div>
       )}
