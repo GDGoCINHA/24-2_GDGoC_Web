@@ -6,18 +6,13 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { Button } from '@nextui-org/react'
 import Image from 'next/image' // resource
 import gdgocIcon from '@public/icons/logo.png'
+import { toSafeInternalPath } from '@/utils/safeUrl'
 
 export default function Unauthorized() {
   const router = useRouter()
   const searchParams = useSearchParams()
 
-  const nextTarget = useMemo(() => {
-    const raw = searchParams?.get('next')
-    if (raw && raw.startsWith('/') && !raw.startsWith('//')) {
-      return raw
-    }
-    return '/'
-  }, [searchParams])
+  const nextTarget = useMemo(() => toSafeInternalPath(searchParams?.get('next')), [searchParams])
 
   const handleClick = () => {
     if (nextTarget) {
