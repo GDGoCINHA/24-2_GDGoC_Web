@@ -1,0 +1,27 @@
+# 의존성 보안 패치를 사람이 기억해서 챙기지 않아도 되게 한다.
+# 운영 배포는 master 이고 머지가 곧 배포라, PR 은 항상 develop 으로 연다.
+version: 2
+updates:
+  - package-ecosystem: npm # yarn.lock 도 이 생태계로 읽는다
+    directory: /
+    target-branch: develop
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: Asia/Seoul
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: chore(deps)
+    groups:
+      # 패치·마이너는 묶어서 한 PR 로 — 리뷰 부담을 줄인다. 메이저는 따로 열어 개별 검토한다.
+      minor-and-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: develop
+    schedule:
+      interval: monthly
+      timezone: Asia/Seoul
+    commit-message:
+      prefix: ci
