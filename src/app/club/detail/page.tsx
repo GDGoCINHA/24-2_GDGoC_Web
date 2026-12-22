@@ -17,6 +17,7 @@ import {
   ClubTabs,
   KakaoShareButton
 } from '@/components/club/ClubUi'
+import SafeExternalLink from '@/components/ui/common/SafeExternalLink'
 import { DUSK_GHOST_BUTTON, DUSK_PRIMARY_BUTTON } from '@/components/ui/dusk/DuskForm'
 import { useAuth } from '@/hooks/useAuth'
 import { useAuthenticatedApi } from '@/hooks/useAuthenticatedApi'
@@ -238,15 +239,13 @@ export default function ClubDetailPage() {
                   </button>
                 </>
               )}
-              {isMember && club.kakaoLink && (
-                <a
+              {isMember && (
+                <SafeExternalLink
                   href={club.kakaoLink}
-                  target="_blank"
-                  rel="noreferrer"
                   className={cn(DUSK_PRIMARY_BUTTON, 'px-[22px] py-3 text-[15px]')}
                 >
                   단톡방 입장
-                </a>
+                </SafeExternalLink>
               )}
               {isLeader && (
                 <Link href={`/club/manage/?id=${clubId}`} className={DUSK_GHOST_BUTTON}>

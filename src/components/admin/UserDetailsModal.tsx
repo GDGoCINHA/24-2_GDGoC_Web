@@ -5,6 +5,7 @@ import { Button } from '@nextui-org/react';
 import clsx from 'clsx';
 import { formatMajorLabel } from '@/constant/majorOptions';
 import { formatPhoneNumberDisplay } from '@/utils/phoneNumber';
+import { openExternalUrl, toSafeExternalUrl } from '@/utils/safeUrl';
 
 const FIELD_LABELS = {
   id: 'ID',
@@ -164,16 +165,16 @@ export default function UserDetailsModal({ user, isOpen, onClose, preventClose }
             const question = questionMap[answer?.inputType] ?? answer?.inputType ?? '질문';
             const value = answer?.responseValue;
             const response = Array.isArray(value) ? value.join(', ') : value;
-            const isLinkValue = typeof response === 'string' && /^https?:\/\//.test(response);
+            const linkUrl = toSafeExternalUrl(response);
 
             return (
               <div key={answer?.id ?? idx}>
                 <hr className='border-[#5b5b6699]' />
                 <div className={clsx(infoTextStyle)}>{question}</div>
-                {isLinkValue ? (
+                {linkUrl ? (
                   <Button
                     className='!bg-[#4285F4] !text-white'
-                    onPress={() => window.open(response, '_blank', 'noopener,noreferrer')}
+                    onPress={() => openExternalUrl(linkUrl)}
                   >
                     파일 열기
                   </Button>
@@ -208,7 +209,8 @@ export default function UserDetailsModal({ user, isOpen, onClose, preventClose }
                   <Button
                     key={`${url}-${idx}`}
                     className='!bg-[#4285F4] !text-white'
-                    onPress={() => window.open(url, '_blank', 'noopener,noreferrer')}
+                    isDisabled={!toSafeExternalUrl(url)}
+                    onPress={() => openExternalUrl(url)}
                   >
                     바로가기 {idx + 1}
                   </Button>

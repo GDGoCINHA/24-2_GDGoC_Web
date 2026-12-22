@@ -47,3 +47,39 @@ export const toSafeInternalPath = (raw: string | null | undefined, fallback = '/
     return fallback
   }
 }
+
+/**
+ * 외부 링크로 열어도 되는 스킴. 허용 범위를 넓힐 때(예: `mailto:`)는 여기만 고친다.
+ */
+export const SAFE_EXTERNAL_PROTOCOLS: ReadonlySet<string> = new Set(['http:', 'https:'])
+
+/**
+ * 사용자가 입력했거나 서버가 돌려준 외부 주소를 `href`·`window.open` 에 넣기 전에 거른다.
+ *
+ * 절대 주소이면서 스킴이 {@link SAFE_EXTERNAL_PROTOCOLS} 에 있을 때만 정규화한 주소를 돌려주고,
+ * 그 밖(스크립트 실행 스킴, 데이터 URL, 스킴 없는 문자열 등)은 `null` 이다.
+ * React 18 은 위험한 스킴의 `href` 를 경고만 하고 그대로 렌더하므로 프론트가 막아야 한다.
+ */
+export const toSafeExternalUrl = (raw: unknown): string | null => {
+  if (typeof raw !== 'string') return null
+  const candidate = raw.trim()
+  if (!candidate) return null
+
+  try {
+    const url = new URL(candidate)
+    return SAFE_EXTERNAL_PROTOCOLS.has(url.protocol) ? url.href : null
+  } catch {
+    return null
+  }
+}
+
+/**
+ * 외부 주소를 새 창으로 연다. 안전하지 않은 주소는 열지 않고 `false` 를 돌려준다.
+ * 새 창이 이 페이지를 조작하지 못하도록 `noopener,noreferrer` 를 항상 붙인다.
+ */
+export const openExternalUrl = (raw: unknown): boolean => {
+  const safeUrl = toSafeExternalUrl(raw)
+  if (!safeUrl || typeof window === 'undefined') return false
+  window.open(safeUrl, '_blank', 'noopener,noreferrer')
+  return true
+}

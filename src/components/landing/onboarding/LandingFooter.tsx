@@ -1,6 +1,7 @@
 'use client'
 
 import { useLandingContent } from '@/components/landing/LandingContentProvider'
+import SafeExternalLink from '@/components/ui/common/SafeExternalLink'
 
 const LINK_CLASS = 'text-dusk-ink-800 transition-colors hover:text-dusk-ink-100'
 
@@ -17,9 +18,9 @@ export default function LandingFooter() {
         <a href={`mailto:${contact.email}`} className={LINK_CLASS}>
           {contact.email}
         </a>
-        <a href={contact.openChatUrl} target="_blank" rel="noreferrer" className={LINK_CLASS}>
+        <SafeExternalLink href={contact.openChatUrl} className={LINK_CLASS}>
           오픈채팅
-        </a>
+        </SafeExternalLink>
       </div>
     </footer>
   )

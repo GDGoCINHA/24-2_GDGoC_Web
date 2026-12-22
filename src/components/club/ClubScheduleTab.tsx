@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from 'react'
 
 import { formatActivityDate, formatScheduleTime } from '@/components/club/clubDate'
 import { KakaoShareButton } from '@/components/club/ClubUi'
+import SafeExternalLink from '@/components/ui/common/SafeExternalLink'
 import { DUSK_GHOST_BUTTON } from '@/components/ui/dusk/DuskForm'
 import { useAuthenticatedApi } from '@/hooks/useAuthenticatedApi'
 import { fetchMyAttendance, requestAttendanceFix } from '@/services/club/attendanceClient'
@@ -259,16 +260,14 @@ function SchedulePlace({ schedule }: { schedule: ClubSchedule }) {
   return (
     <div className="flex flex-wrap gap-x-3 text-sm text-dusk-ink-700">
       {schedule.location && <span>{schedule.location}</span>}
-      {schedule.onlineLink && (
-        <a
-          href={schedule.onlineLink}
-          target="_blank"
-          rel="noreferrer"
-          className="text-tag-info underline"
-        >
-          온라인 링크
-        </a>
-      )}
+      {/* 스킴 없이 적은 주소는 링크로 열 수 없으니 글자 그대로 보여 준다. */}
+      <SafeExternalLink
+        href={schedule.onlineLink}
+        className="text-tag-info underline"
+        fallback={schedule.onlineLink && <span className="break-all">{schedule.onlineLink}</span>}
+      >
+        온라인 링크
+      </SafeExternalLink>
     </div>
   )
 }

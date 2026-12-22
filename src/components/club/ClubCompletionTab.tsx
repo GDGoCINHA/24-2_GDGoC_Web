@@ -9,6 +9,7 @@ import {
   DUSK_PRIMARY_BUTTON,
   DUSK_TEXTAREA
 } from '@/components/ui/dusk/DuskForm'
+import SafeExternalLink from '@/components/ui/common/SafeExternalLink'
 import { useAuthenticatedApi } from '@/hooks/useAuthenticatedApi'
 import {
   describeUploadError,
@@ -256,15 +257,9 @@ export function ClubCompletionTab({
                   {data.goalEvidenceUrls.length > 0 && (
                     <div className="flex flex-wrap gap-2 text-[13px]">
                       {data.goalEvidenceUrls.map((url, index) => (
-                        <a
-                          key={url}
-                          href={url}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="text-ember underline"
-                        >
+                        <SafeExternalLink key={url} href={url} className="text-ember underline">
                           증빙 {index + 1}
-                        </a>
+                        </SafeExternalLink>
                       ))}
                     </div>
                   )}
@@ -320,9 +315,13 @@ export function ClubCompletionTab({
             />
             {evidence.map((url, index) => (
               <div key={url} className="flex items-center gap-2 text-[13px]">
-                <a href={url} target="_blank" rel="noreferrer" className="text-ember underline">
+                <SafeExternalLink
+                  href={url}
+                  className="text-ember underline"
+                  fallback={<span className="text-dusk-ink-800">증빙 {index + 1}</span>}
+                >
                   증빙 {index + 1}
-                </a>
+                </SafeExternalLink>
                 <button
                   type="button"
                   onClick={() => setEvidence((prev) => prev.filter((u) => u !== url))}

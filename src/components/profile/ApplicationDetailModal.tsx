@@ -2,9 +2,11 @@
 
 import { useEffect } from 'react'
 
+import SafeExternalLink from '@/components/ui/common/SafeExternalLink'
 import { formatMajorLabel } from '@/constant/majorOptions'
 import type { MyCoreApplicationDetail, MyMemberApplication } from '@/types/profile'
 import { formatPhoneNumberDisplay } from '@/utils/phoneNumber'
+import { toSafeExternalUrl } from '@/utils/safeUrl'
 
 /** 서버 InputType enum 이름 → 지원 폼에 쓰인 문항 이름. 값이 없으면 원문을 그대로 보여준다. */
 const ANSWER_LABELS: Record<string, string> = {
@@ -48,13 +50,15 @@ const formatDateTime = (value?: string | null) => {
 }
 
 /** 'Y26_2' → '2026-2학기' */
+/** 첨부 주소를 링크로 보일 때와, 링크로 열 수 없어 글자로만 보일 때의 모양. */
+const FILE_LINK_CLASS = 'block break-all text-[15px] text-tag-info underline'
+const FILE_TEXT_CLASS = 'break-all text-[15px] text-dusk-ink-500'
+
 const formatSemesterLabel = (value?: string | null) => {
   if (!value) return '-'
   const matched = /^Y(\d{2})_(\d)$/.exec(value)
   return matched ? `20${matched[1]}-${matched[2]}학기` : value
 }
-
-const isFileUrl = (value: string) => value.startsWith('http://') || value.startsWith('https://')
 
 const formatAnswerValue = (value: unknown): string => {
   if (value === null || value === undefined || value === '') return '-'
@@ -184,15 +188,14 @@ export default function ApplicationDetailModal({
               {core.fileUrls.length > 0 ? (
                 <div className="space-y-2">
                   {core.fileUrls.map((url) => (
-                    <a
+                    <SafeExternalLink
                       key={url}
                       href={url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="block break-all text-[15px] text-tag-info underline"
+                      className={FILE_LINK_CLASS}
+                      fallback={<p className={FILE_TEXT_CLASS}>{url}</p>}
                     >
                       {url}
-                    </a>
+                    </SafeExternalLink>
                   ))}
                 </div>
               ) : (
@@ -227,21 +230,12 @@ export default function ApplicationDetailModal({
               const label = ANSWER_LABELS[answer.inputType] ?? answer.inputType
               const value = answer.responseValue
 
-              if (
-                answer.inputType === 'PROOF_FILE' &&
-                typeof value === 'string' &&
-                isFileUrl(value)
-              ) {
+              if (answer.inputType === 'PROOF_FILE' && toSafeExternalUrl(value)) {
                 return (
                   <Section key={answer.id} title={label}>
-                    <a
-                      href={value}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="block break-all text-[15px] text-tag-info underline"
-                    >
-                      {value}
-                    </a>
+                    <SafeExternalLink href={value} className={FILE_LINK_CLASS}>
+                      {String(value)}
+                    </SafeExternalLink>
                   </Section>
                 )
               }

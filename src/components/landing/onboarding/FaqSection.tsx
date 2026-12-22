@@ -3,6 +3,7 @@
 import { Fragment, useState } from 'react'
 
 import { useLandingContent } from '@/components/landing/LandingContentProvider'
+import SafeExternalLink from '@/components/ui/common/SafeExternalLink'
 import {
   CORE_SCHEDULE,
   formatKoreanPeriodShort,
@@ -33,15 +34,14 @@ function renderAnswer(text: string, contact: LandingContact) {
     }
     if (part === '카카오톡 오픈채팅') {
       return (
-        <a
+        <SafeExternalLink
           key={index}
           href={contact.openChatUrl}
-          target="_blank"
-          rel="noreferrer"
           className="text-ember hover:underline"
+          fallback={part}
         >
           {part}
-        </a>
+        </SafeExternalLink>
       )
     }
     return <Fragment key={index}>{part}</Fragment>

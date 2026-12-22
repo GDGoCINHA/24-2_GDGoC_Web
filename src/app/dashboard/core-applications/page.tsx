@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react'
 
 import Loader from '@/components/ui/common/Loader'
+import SafeExternalLink from '@/components/ui/common/SafeExternalLink'
 import AdminCategoryNav from '@/components/admin/dashboard/AdminCategoryNav'
 import AdminHeader from '@/components/admin/dashboard/AdminHeader'
 import AdminPagination from '@/components/admin/dashboard/AdminPagination'
@@ -527,15 +528,16 @@ export default function DashboardCoreApplicationsPage() {
                   <div className="mt-2.5 space-y-2">
                     {detail.fileUrls.length > 0 ? (
                       detail.fileUrls.map((url) => (
-                        <a
+                        <SafeExternalLink
                           key={url}
                           href={url}
-                          target="_blank"
-                          rel="noreferrer"
                           className="block break-all text-[14px] text-admin-accent underline underline-offset-2"
+                          fallback={
+                            <p className="break-all text-[14px] text-admin-ink-dim">{url}</p>
+                          }
                         >
                           {url}
-                        </a>
+                        </SafeExternalLink>
                       ))
                     ) : (
                       <p className="text-[14px] text-admin-ink-dim">첨부 파일이 없습니다.</p>
