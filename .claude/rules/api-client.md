@@ -3,6 +3,8 @@ paths:
   - "src/lib/api/**"
   - "src/app/api/**"
   - "src/types/**"
+  - "src/utils/safeUrl.ts"
+  - "src/components/ui/common/SafeExternalLink.tsx"
 ---
 
 # API 호출부를 건드릴 때

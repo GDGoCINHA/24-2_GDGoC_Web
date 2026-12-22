@@ -9,7 +9,7 @@
 - Tailwind CSS 4 (`@tailwindcss/postcss`)
 - NextUI + HeroUI
 - axios (인증 클라이언트)
-- framer-motion, gsap, lenis (애니메이션)
+- framer-motion (애니메이션)
 
 패키지 매니저는 **yarn**을 쓴다 (배포 워크플로우 기준).
 

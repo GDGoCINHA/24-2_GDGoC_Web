@@ -2,17 +2,21 @@
 paths:
   - "package.json"
   - "yarn.lock"
-  - "package-lock.json"
 ---
 
 # 의존성을 건드릴 때
 
-## 패키지 매니저가 섞여 있다
+## yarn만 쓴다
 
-- `.github/workflows/deploy.yml` → **`yarn install --frozen-lockfile`** (실제 배포 경로)
-- `Dockerfile`, `buildspec.yml` → `npm install`
+배포(`.github/workflows/deploy.yml`)와 PR CI(`ci.yml`)가 **`yarn install --frozen-lockfile`** 로 설치한다. lock 파일은 `yarn.lock` 하나뿐이다 — `package-lock.json`은 배포와 어긋나 2026-12에 지웠다. `npm install`을 돌려 `package-lock.json`을 다시 만들지 마라.
 
-`yarn.lock`과 `package-lock.json`이 **둘 다 존재**한다. 의존성을 추가할 때 yarn을 쓰면 `package-lock.json`이 뒤처지고, npm을 쓰면 배포 빌드와 어긋난다. **배포 기준인 yarn을 따르라.**
+## 버전 고정은 `resolutions`와 `overrides`에 같이 적는다
+
+`overrides`는 npm 전용이라 yarn v1은 읽지 않는다. 하위 의존성을 고정할 때는 **`resolutions`(yarn이 읽음)** 에 적고, npm으로 여는 사람을 위해 `overrides`에도 같은 값을 둔다.
+
+## 보안 패치
+
+Dependabot(`.github/dependabot.yml`)이 매주 `develop`으로 PR을 연다. 하위 의존성만 취약하면 해당 패키지의 `yarn.lock` 항목을 지우고 `yarn install`로 기존 범위 안에서 다시 잠그는 것이 가장 작은 변경이다.
 
 ## 로컬에 yarn이 없을 때
 
