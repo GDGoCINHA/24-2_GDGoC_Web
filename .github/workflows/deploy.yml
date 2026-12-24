@@ -4,7 +4,7 @@ permissions:
 
 on:
   push:
-    branches: [ develop, master ]
+    branches: [ develop, main ]
     tags: [ 'development-**' ]
   workflow_dispatch:
 
@@ -34,14 +34,16 @@ jobs:
         if: github.ref == 'refs/heads/develop'
         run: |
           echo "TARGET_BUCKET=${{ secrets.AWS_S3_BUCKET_DEV }}" >> $GITHUB_ENV
+          echo "DISTRIBUTION_ID=${{ secrets.AWS_DISTRIBUTION_ID_DEV }}" >> $GITHUB_ENV
           echo "NEXT_PUBLIC_APP_ENV=dev" >> $GITHUB_ENV
           echo "NEXT_PUBLIC_BASE_API_URL=${{ secrets.NEXT_PUBLIC_BASE_API_URL_DEV }}" >> $GITHUB_ENV
           echo "NEXT_PUBLIC_GOOGLE_REDIRECT_URI=${{ secrets.NEXT_PUBLIC_GOOGLE_REDIRECT_URI_DEV }}" >> $GITHUB_ENV
 
       - name: Set env for main
-        if: github.ref == 'refs/heads/master'
+        if: github.ref == 'refs/heads/main'
         run: |
           echo "TARGET_BUCKET=${{ secrets.AWS_S3_BUCKET }}" >> $GITHUB_ENV
+          echo "DISTRIBUTION_ID=${{ secrets.AWS_DISTRIBUTION_ID }}" >> $GITHUB_ENV
           echo "NEXT_PUBLIC_APP_ENV=production" >> $GITHUB_ENV
           echo "NEXT_PUBLIC_BASE_API_URL=${{ secrets.NEXT_PUBLIC_BASE_API_URL }}" >> $GITHUB_ENV
           echo "NEXT_PUBLIC_GOOGLE_REDIRECT_URI=${{ secrets.NEXT_PUBLIC_GOOGLE_REDIRECT_URI }}" >> $GITHUB_ENV
@@ -83,5 +85,5 @@ jobs:
       - name: Invalidate CloudFront Cache
         run: |
           aws cloudfront create-invalidation \
-            --distribution-id ${{ secrets.AWS_DISTRIBUTION_ID }} \
+            --distribution-id "$DISTRIBUTION_ID" \
             --paths "/*"
