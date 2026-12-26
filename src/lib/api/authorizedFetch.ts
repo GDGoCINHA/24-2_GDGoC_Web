@@ -17,7 +17,6 @@ export interface AuthorizedFetchOptions {
   baseURL?: string
   clearAuth: () => void
   requestAccessTokenRefresh: () => Promise<void>
-  onForbidden?: (response: Response, ctx: FetchContext) => void
   onUnauthorized?: (response: Response | unknown, ctx: FetchContext) => void
 }
 
@@ -84,7 +83,6 @@ export const createAuthorizedFetch = ({
   baseURL,
   clearAuth,
   requestAccessTokenRefresh,
-  onForbidden,
   onUnauthorized
 }: AuthorizedFetchOptions): AuthorizedFetcher => {
   return async (input, init) => {
@@ -111,7 +109,6 @@ export const createAuthorizedFetch = ({
     }
 
     if (response.status === 403) {
-      onForbidden?.(response, context)
       throw new AuthorizedFetchError(response)
     }
 

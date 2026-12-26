@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState, type ChangeEvent } from 'react'
 
+import ForbiddenScreen from '@/components/ui/dusk/ForbiddenScreen'
 import { AttachmentUploader, type AttachmentDraft } from '@/components/board/AttachmentUploader'
 import { BoardFormHeader } from '@/components/board/BoardPageHeader'
 import {
@@ -228,19 +229,11 @@ export default function EventBoardEditPage() {
   ])
 
   if (!hasAtLeast(user?.userRole, 'CORE')) {
-    return (
-      <main className="min-h-screen px-6 py-16 text-center">
-        <p className="text-base text-dusk-ink-600">수정 권한이 없습니다.</p>
-      </main>
-    )
+    return <ForbiddenScreen description="수정 권한이 없습니다." />
   }
 
   if (forbidden) {
-    return (
-      <main className="min-h-screen px-6 py-16 text-center">
-        <p className="text-base text-dusk-ink-600">주최 팀만 수정할 수 있습니다.</p>
-      </main>
-    )
+    return <ForbiddenScreen description="주최 팀만 수정할 수 있습니다." />
   }
 
   if (loading) {

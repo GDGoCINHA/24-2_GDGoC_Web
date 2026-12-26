@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useCallback, useEffect, useState } from 'react'
 
+import { readClubError } from '@/services/club/clubClient'
 import { AttachmentList } from '@/components/board/AttachmentList'
 import { BoardContent } from '@/components/board/BoardContent'
 import { NoticeCategoryTag } from '@/components/board/NoticeCategoryTag'
@@ -96,8 +97,8 @@ export default function NoticeBoardDetailPage() {
     try {
       await deleteNotice(apiClient, id)
       router.push('/board/notices/')
-    } catch {
-      alert('삭제에 실패했습니다.')
+    } catch (err) {
+      alert(readClubError(err, '삭제에 실패했습니다.'))
     } finally {
       setDeleting(false)
     }

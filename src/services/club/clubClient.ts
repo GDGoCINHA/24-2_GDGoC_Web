@@ -1,5 +1,6 @@
 import axios, { type AxiosInstance } from 'axios'
 
+import { isPermissionDenied } from '@/lib/api/permissionDenied'
 import type {
   ClubCategory,
   ClubDetail,
@@ -22,10 +23,18 @@ const unwrapOnce = <T>(payload: unknown): T => (payload as { data: T }).data
 
 /** 서버 ErrorCode 메시지가 있으면 그대로 보여 준다. */
 export const readClubError = (err: unknown, fallback = '요청을 처리하지 못했어요.'): string => {
-  if (axios.isAxiosError(err) && typeof err.response?.data?.message === 'string') {
+  const denied = isPermissionDenied(err)
+  // 토큰 갱신 실패도 403 이다. 그 문구("잘못된 Refresh Token…")는 사용자에게 보일 말이 아니다.
+  const isRefreshFailure = axios.isAxiosError(err) && err.response?.status === 403 && !denied
+
+  if (
+    axios.isAxiosError(err) &&
+    !isRefreshFailure &&
+    typeof err.response?.data?.message === 'string'
+  ) {
     return err.response.data.message
   }
-  return fallback
+  return denied ? '권한이 없습니다.' : fallback
 }
 
 /* ---------------- 소모임 ---------------- */

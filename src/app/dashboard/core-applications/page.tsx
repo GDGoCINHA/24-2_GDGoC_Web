@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useState } from 'react'
 
+import ForbiddenScreen from '@/components/ui/dusk/ForbiddenScreen'
+import { isPermissionDenied } from '@/lib/api/permissionDenied'
 import Loader from '@/components/ui/common/Loader'
 import SafeExternalLink from '@/components/ui/common/SafeExternalLink'
 import AdminCategoryNav from '@/components/admin/dashboard/AdminCategoryNav'
@@ -156,6 +158,7 @@ export default function DashboardCoreApplicationsPage() {
   const [selectedTeam, setSelectedTeam] = useState<(typeof TEAM_OPTIONS)[number]>('ALL')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [forbidden, setForbidden] = useState(false)
   const [applications, setApplications] = useState<RecruitCoreApplicantSummary[]>([])
   const [page, setPage] = useState(1)
   const [totalPages, setTotalPages] = useState(1)
@@ -198,6 +201,7 @@ export default function DashboardCoreApplicationsPage() {
       setTotalPages(response.data?.totalPages || 1)
       setTotalElements(response.data?.totalElements || 0)
     } catch (e: any) {
+      if (isPermissionDenied(e)) setForbidden(true)
       setApplications([])
       setTotalPages(1)
       setTotalElements(0)
@@ -305,6 +309,8 @@ export default function DashboardCoreApplicationsPage() {
     },
     [apiClient, decisionNote, detail, overwriteTeamIfExists, selectedApplicationId]
   )
+
+  if (forbidden) return <ForbiddenScreen />
 
   return (
     <div className={ADMIN_PAGE}>

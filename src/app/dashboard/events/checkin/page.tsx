@@ -3,6 +3,8 @@
 import { useSearchParams } from 'next/navigation'
 import { useCallback, useEffect, useState } from 'react'
 
+import ForbiddenScreen from '@/components/ui/dusk/ForbiddenScreen'
+import { isPermissionDenied } from '@/lib/api/permissionDenied'
 import {
   ADMIN_CONTAINER,
   ADMIN_ERROR_BANNER,
@@ -39,6 +41,7 @@ export default function EventCheckinDisplayPage() {
   const [remaining, setRemaining] = useState(0)
   const [counts, setCounts] = useState<{ checkedIn: number; applied: number } | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [forbidden, setForbidden] = useState(false)
 
   const refreshToken = useCallback(async () => {
     try {
@@ -49,6 +52,7 @@ export default function EventCheckinDisplayPage() {
       setRemaining(issued.expiresInSeconds)
       setError(null)
     } catch (e) {
+      setForbidden(isPermissionDenied(e))
       setError(readErrorMessage(e))
     }
   }, [apiClient, eventBoardId])
@@ -88,6 +92,9 @@ export default function EventCheckinDisplayPage() {
     void refreshToken()
     void refreshCounts()
   }, [eventBoardId, remaining, refreshToken, refreshCounts])
+
+  // 한 번이라도 QR 을 띄운 뒤의 실패는 화면을 두고 아래 문구로만 알린다.
+  if (forbidden && !svg) return <ForbiddenScreen />
 
   if (Number.isNaN(eventBoardId)) {
     return (

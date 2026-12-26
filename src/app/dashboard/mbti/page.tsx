@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 
+import ForbiddenScreen from '@/components/ui/dusk/ForbiddenScreen'
+import { isPermissionDenied } from '@/lib/api/permissionDenied'
 import Loader from '@/components/ui/common/Loader'
 import { useAuthenticatedApi } from '@/hooks/useAuthenticatedApi'
 
@@ -151,6 +153,7 @@ export default function DashboardMbtiPage() {
 
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [forbidden, setForbidden] = useState(false)
 
   const [rows, setRows] = useState<MbtiResultRow[]>([])
   const [page, setPage] = useState(1)
@@ -194,6 +197,7 @@ export default function DashboardMbtiPage() {
       setTotalPages(response.data?.meta?.totalPages || 1)
       setTotalElements(response.data?.meta?.totalElements || 0)
     } catch (e: any) {
+      if (isPermissionDenied(e)) setForbidden(true)
       setRows([])
       setTotalPages(1)
       setTotalElements(0)
@@ -276,6 +280,8 @@ export default function DashboardMbtiPage() {
     for (let p = start; p <= end; p += 1) pages.push(p)
     return pages
   }, [page, totalPages])
+
+  if (forbidden) return <ForbiddenScreen />
 
   return (
     <div className="min-h-screen bg-black px-6 py-8 text-white pc:px-10">

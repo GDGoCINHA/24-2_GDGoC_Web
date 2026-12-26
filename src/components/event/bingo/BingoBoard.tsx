@@ -3,6 +3,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { useEffect, useMemo, useState } from 'react'
+import { readClubError } from '@/services/club/clubClient'
 import { useAuthenticatedApi } from '@/hooks/useAuthenticatedApi'
 import { unwrapApiResponse } from '@/utils/api/unwrap'
 
@@ -383,8 +384,8 @@ export default function BingoBoard({
           setCellMarks(board.marks)
         }
       })
-      .catch(() => {
-        setSyncError('변경 내용을 저장하지 못했습니다.')
+      .catch((err) => {
+        setSyncError(readClubError(err, '변경 내용을 저장하지 못했습니다.'))
       })
   }
 
@@ -403,8 +404,8 @@ export default function BingoBoard({
           setCellMarks(board.marks)
         }
       })
-      .catch(() => {
-        setSyncError('초기화 내용을 저장하지 못했습니다.')
+      .catch((err) => {
+        setSyncError(readClubError(err, '초기화 내용을 저장하지 못했습니다.'))
       })
   }
 

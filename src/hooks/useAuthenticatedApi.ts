@@ -121,18 +121,6 @@ export const useAuthenticatedApi = () => {
     await refreshPromiseRef.current
   }, [refreshAccessToken, setUser])
 
-  const handleForbidden = useCallback(
-    (_payload?: unknown, _ctx?: unknown) => {
-      try {
-        alert('권한이 부족합니다.')
-      } catch {
-        // ignore
-      }
-      router.replace('/')
-    },
-    [router]
-  )
-
   const handleUnauthorized = useCallback(
     (_payload?: unknown, ctx?: UnauthorizedContext) => {
       const next = resolveNextUrl(ctx)
@@ -153,10 +141,9 @@ export const useAuthenticatedApi = () => {
         baseURL: process.env.NEXT_PUBLIC_BASE_API_URL,
         clearAuth,
         requestAccessTokenRefresh,
-        onForbidden: handleForbidden,
         onUnauthorized: handleUnauthorized
       }),
-    [clearAuth, handleForbidden, handleUnauthorized, requestAccessTokenRefresh]
+    [clearAuth, handleUnauthorized, requestAccessTokenRefresh]
   )
 
   const authorizedFetch = useMemo(
@@ -165,10 +152,9 @@ export const useAuthenticatedApi = () => {
         baseURL: process.env.NEXT_PUBLIC_BASE_API_URL,
         clearAuth,
         requestAccessTokenRefresh,
-        onForbidden: handleForbidden,
         onUnauthorized: handleUnauthorized
       }),
-    [clearAuth, handleForbidden, handleUnauthorized, requestAccessTokenRefresh]
+    [clearAuth, handleUnauthorized, requestAccessTokenRefresh]
   )
 
   const handleLogout = useCallback(async () => {

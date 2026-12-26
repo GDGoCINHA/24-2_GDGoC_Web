@@ -4,6 +4,8 @@ import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { useCallback, useEffect, useState } from 'react'
 
+import ForbiddenScreen from '@/components/ui/dusk/ForbiddenScreen'
+import { isPermissionDenied } from '@/lib/api/permissionDenied'
 import AdminHeader from '@/components/admin/dashboard/AdminHeader'
 import {
   ADMIN_ACCENT_BUTTON,
@@ -93,6 +95,7 @@ export default function EventFormBuilderPage() {
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [forbidden, setForbidden] = useState(false)
 
   const [closesAt, setClosesAt] = useState('')
   const [capacity, setCapacity] = useState('')
@@ -116,6 +119,7 @@ export default function EventFormBuilderPage() {
     } catch (e) {
       // 폼이 아직 없는 행사는 404 다. 만들기 전 상태이므로 오류가 아니다.
       if (statusOf(e) === 404) setForm(null)
+      else if (isPermissionDenied(e)) setForbidden(true)
       else setError(readErrorMessage(e))
     } finally {
       setLoading(false)
@@ -205,6 +209,8 @@ export default function EventFormBuilderPage() {
     }
     run(() => deleteEventForm(apiClient, eventBoardId))
   }
+
+  if (forbidden) return <ForbiddenScreen />
 
   if (Number.isNaN(eventBoardId)) {
     return (

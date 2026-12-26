@@ -3,6 +3,9 @@
 import Link from 'next/link'
 import { useCallback, useEffect, useState } from 'react'
 
+import ForbiddenScreen from '@/components/ui/dusk/ForbiddenScreen'
+import { isPermissionDenied } from '@/lib/api/permissionDenied'
+import { readClubError } from '@/services/club/clubClient'
 import { BoardList, type BoardListColumn } from '@/components/board/BoardList'
 import { BoardPagination } from '@/components/board/BoardPagination'
 import { BoardPageHeader } from '@/components/board/BoardPageHeader'
@@ -26,6 +29,7 @@ export default function FreeBoardTrashPage() {
   const [meta, setMeta] = useState<PageMeta | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [forbidden, setForbidden] = useState(false)
   const [restoringId, setRestoringId] = useState<number | null>(null)
   // 복원하면 그 행이 목록에서 빠져야 하므로 다시 읽는다.
   const [reloadKey, setReloadKey] = useState(0)
@@ -46,8 +50,10 @@ export default function FreeBoardTrashPage() {
         setItems(result.items)
         setMeta(result.meta)
       })
-      .catch(() => {
-        if (alive) setError('휴지통을 불러오지 못했습니다.')
+      .catch((err) => {
+        if (!alive) return
+        if (isPermissionDenied(err)) setForbidden(true)
+        else setError('휴지통을 불러오지 못했습니다.')
       })
       .finally(() => {
         if (alive) setLoading(false)
@@ -64,8 +70,8 @@ export default function FreeBoardTrashPage() {
       try {
         await restoreFreePost(apiClient, id)
         setReloadKey((key) => key + 1)
-      } catch {
-        alert('복원에 실패했습니다.')
+      } catch (err) {
+        alert(readClubError(err, '복원에 실패했습니다.'))
       } finally {
         setRestoringId(null)
       }
@@ -98,6 +104,8 @@ export default function FreeBoardTrashPage() {
       )
     }
   ]
+
+  if (forbidden) return <ForbiddenScreen />
 
   if (!canOpen) {
     return (

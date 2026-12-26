@@ -4,6 +4,8 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
+import ForbiddenScreen from '@/components/ui/dusk/ForbiddenScreen'
+import { isPermissionDenied } from '@/lib/api/permissionDenied'
 import { ClubAdminFrame } from '@/components/club/admin/ClubAdminFrame'
 import {
   ADMIN_EMPTY_CELL,
@@ -63,6 +65,7 @@ export default function ClubAdminDashboardPage() {
   const [pendingClubs, setPendingClubs] = useState<number | null>(null)
   const [filter, setFilter] = useState<Filter>('ALL')
   const [error, setError] = useState<string | null>(null)
+  const [forbidden, setForbidden] = useState(false)
 
   useEffect(() => {
     fetchClubTerms(apiClient)
@@ -72,7 +75,10 @@ export default function ClubAdminDashboardPage() {
         setTermId((prev) => prev ?? list[0]?.id ?? null)
         if (list.length === 0) setAllRows([])
       })
-      .catch((err) => setError(readClubError(err, '기수를 불러오지 못했어요.')))
+      .catch((err) => {
+        if (isPermissionDenied(err)) setForbidden(true)
+        setError(readClubError(err, '기수를 불러오지 못했어요.'))
+      })
     fetchClubs(apiClient, { status: 'PENDING', size: 1 })
       .then(({ meta }) => setPendingClubs(meta.totalElements))
       .catch(() => setPendingClubs(null))
@@ -86,7 +92,10 @@ export default function ClubAdminDashboardPage() {
         setAllRows(rows)
         setError(null)
       })
-      .catch((err) => setError(readClubError(err, '현황을 불러오지 못했어요.')))
+      .catch((err) => {
+        if (isPermissionDenied(err)) setForbidden(true)
+        setError(readClubError(err, '현황을 불러오지 못했어요.'))
+      })
   }, [apiClient, termId])
 
   useEffect(load, [load])
@@ -139,6 +148,8 @@ export default function ClubAdminDashboardPage() {
       accent: false
     }
   ]
+
+  if (forbidden) return <ForbiddenScreen />
 
   return (
     <ClubAdminFrame

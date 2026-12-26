@@ -3,6 +3,8 @@
 import { useSearchParams } from 'next/navigation'
 import { useCallback, useEffect, useState } from 'react'
 
+import ForbiddenScreen from '@/components/ui/dusk/ForbiddenScreen'
+import { isPermissionDenied } from '@/lib/api/permissionDenied'
 import { clubBackTarget, isFromManage } from '@/components/club/clubNav'
 import { ClubBackLink } from '@/components/club/ClubUi'
 import { ClubSiteHeader } from '@/components/club/ClubSiteHeader'
@@ -46,6 +48,7 @@ export default function ClubMemberAddPage() {
   const [club, setClub] = useState<ClubDetail | null>(null)
   const [members, setMembers] = useState<ClubMember[]>([])
   const [loadError, setLoadError] = useState<string | null>(null)
+  const [forbidden, setForbidden] = useState(false)
   const [query, setQuery] = useState('')
   const [searched, setSearched] = useState('')
   const [hits, setHits] = useState<ClubMemberCandidate[] | null>(null)
@@ -63,7 +66,10 @@ export default function ClubMemberAddPage() {
         setMembers(active)
         setLoadError(null)
       })
-      .catch((err) => setLoadError(readClubError(err, '소모임을 불러오지 못했어요.')))
+      .catch((err) => {
+        setForbidden(isPermissionDenied(err))
+        setLoadError(readClubError(err, '소모임을 불러오지 못했어요.'))
+      })
   }, [apiClient, clubId])
 
   useEffect(load, [load])
@@ -112,6 +118,8 @@ export default function ClubMemberAddPage() {
       setBusy(false)
     }
   }
+
+  if (forbidden && !club) return <ForbiddenScreen description={loadError} />
 
   if (loadError || !club) {
     return (

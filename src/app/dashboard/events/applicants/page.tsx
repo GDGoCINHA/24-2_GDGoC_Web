@@ -4,6 +4,8 @@ import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
+import ForbiddenScreen from '@/components/ui/dusk/ForbiddenScreen'
+import { isPermissionDenied } from '@/lib/api/permissionDenied'
 import AdminHeader from '@/components/admin/dashboard/AdminHeader'
 import AdminPagination from '@/components/admin/dashboard/AdminPagination'
 import {
@@ -75,6 +77,7 @@ export default function EventApplicantsPage() {
   const [status, setStatus] = useState<ApplicationStatus | ''>('APPLIED')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [forbidden, setForbidden] = useState(false)
 
   const load = useCallback(async () => {
     if (Number.isNaN(eventBoardId)) {
@@ -96,6 +99,7 @@ export default function EventApplicantsPage() {
       setTotalPages(paged.meta.totalPages)
       setTotalElements(paged.meta.totalElements)
     } catch (e) {
+      if (isPermissionDenied(e)) setForbidden(true)
       setError(readErrorMessage(e))
     } finally {
       setLoading(false)
@@ -143,6 +147,8 @@ export default function EventApplicantsPage() {
       setError(readErrorMessage(e))
     }
   }
+
+  if (forbidden) return <ForbiddenScreen />
 
   if (Number.isNaN(eventBoardId)) {
     return (

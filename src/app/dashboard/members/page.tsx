@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
+import ForbiddenScreen from '@/components/ui/dusk/ForbiddenScreen'
+import { isPermissionDenied } from '@/lib/api/permissionDenied'
 import Loader from '@/components/ui/common/Loader'
 import UserDetailsModal from '@/components/admin/UserDetailsModal'
 import AdminCategoryNav from '@/components/admin/dashboard/AdminCategoryNav'
@@ -170,6 +172,7 @@ export default function DashboardMembersPage() {
   const [members, setMembers] = useState<RecruitMemberSummary[]>([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [forbidden, setForbidden] = useState(false)
 
   const [searchInput, setSearchInput] = useState('')
   const [question, setQuestion] = useState('')
@@ -203,6 +206,7 @@ export default function DashboardMembersPage() {
       setTotalPages(response.data?.meta?.totalPages || 1)
       setTotalElements(response.data?.meta?.totalElements || 0)
     } catch (e: any) {
+      if (isPermissionDenied(e)) setForbidden(true)
       const message =
         e?.response?.data?.message ||
         '지원자 목록을 불러오지 못했습니다. 권한 또는 네트워크 상태를 확인해 주세요.'
@@ -283,6 +287,8 @@ export default function DashboardMembersPage() {
     const index = SEMESTER_OPTIONS.indexOf(current as (typeof SEMESTER_OPTIONS)[number])
     return index >= 0 ? SEMESTER_OPTIONS.slice(index) : SEMESTER_OPTIONS
   }, [])
+
+  if (forbidden) return <ForbiddenScreen />
 
   return (
     <div className={ADMIN_PAGE}>

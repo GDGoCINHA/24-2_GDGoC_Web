@@ -29,7 +29,6 @@ export interface AuthorizedClientOptions {
   baseURL?: string
   clearAuth: () => void
   requestAccessTokenRefresh: () => Promise<void>
-  onForbidden?: (error: unknown, ctx: { originalRequest?: RetryableRequestConfig }) => void
   onUnauthorized?: (error: unknown, ctx: { originalRequest?: RetryableRequestConfig }) => void
 }
 
@@ -37,7 +36,6 @@ export const createAuthorizedClient = ({
   baseURL,
   clearAuth,
   requestAccessTokenRefresh,
-  onForbidden,
   onUnauthorized
 }: AuthorizedClientOptions): AxiosInstance => {
   const client = axios.create({
@@ -87,9 +85,9 @@ export const createAuthorizedClient = ({
         }
       }
 
+      // 403 은 요청한 쪽이 처리한다. 여기서는 갱신 실패와 가를 표시만 남긴다.
       if (status === 403) {
         if (originalRequest) originalRequest._permissionDenied = true
-        onForbidden?.(error, { originalRequest })
       } else if (status === 401) {
         clearAuth()
         onUnauthorized?.(error, { originalRequest })

@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 
+import ForbiddenScreen from '@/components/ui/dusk/ForbiddenScreen'
+import { isPermissionDenied } from '@/lib/api/permissionDenied'
 import AdminHeader from '@/components/admin/dashboard/AdminHeader'
 import Loader from '@/components/ui/common/Loader'
 import { formatMajorLabel } from '@/constant/majorOptions'
@@ -85,6 +87,7 @@ export default function DashboardUsersPage() {
 
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [forbidden, setForbidden] = useState(false)
   const [users, setUsers] = useState<UserSummary[]>([])
   const [searchInput, setSearchInput] = useState('')
   const [query, setQuery] = useState('')
@@ -128,6 +131,7 @@ export default function DashboardUsersPage() {
       setTotalPages(response.data?.meta?.totalPages || 1)
       setTotalElements(response.data?.meta?.totalElements || 0)
     } catch (e: any) {
+      if (isPermissionDenied(e)) setForbidden(true)
       setError(e?.response?.data?.message || '유저 목록 조회에 실패했습니다.')
       setUsers([])
       setTotalPages(1)
@@ -283,6 +287,8 @@ export default function DashboardUsersPage() {
     setPage(1)
     setQuery(searchInput)
   }
+
+  if (forbidden) return <ForbiddenScreen />
 
   return (
     <div className="min-h-screen bg-admin-base pb-12 font-pretendard text-admin-ink">
