@@ -8,7 +8,11 @@ import axios, {
 
 import { ACCESS_TOKEN_KEY, readStoredString } from '@/lib/auth/storage'
 
-type RetryableRequestConfig = InternalAxiosRequestConfig & { _retry?: boolean }
+type RetryableRequestConfig = InternalAxiosRequestConfig & {
+  _retry?: boolean
+  /** 이 요청이 403 을 받았다는 표시. 토큰 갱신 실패의 403 과 가른다 — `isPermissionDenied` 가 읽는다. */
+  _permissionDenied?: boolean
+}
 
 export type AuthorizedRequestConfig = RetryableRequestConfig
 
@@ -84,6 +88,7 @@ export const createAuthorizedClient = ({
       }
 
       if (status === 403) {
+        if (originalRequest) originalRequest._permissionDenied = true
         onForbidden?.(error, { originalRequest })
       } else if (status === 401) {
         clearAuth()

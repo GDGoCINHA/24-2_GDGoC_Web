@@ -69,9 +69,15 @@ const makeRequest = (
   }
 }
 
-const buildError = (response: Response): Error => {
-  const err = new Error(`Request failed with status ${response.status}`)
-  return err
+/** 요청 자체가 거절됐을 때만 던진다. 토큰 갱신 실패는 갱신 요청의 에러가 그대로 나간다. */
+export class AuthorizedFetchError extends Error {
+  readonly status: number
+
+  constructor(response: Response) {
+    super(`Request failed with status ${response.status}`)
+    this.name = 'AuthorizedFetchError'
+    this.status = response.status
+  }
 }
 
 export const createAuthorizedFetch = ({
@@ -106,13 +112,13 @@ export const createAuthorizedFetch = ({
 
     if (response.status === 403) {
       onForbidden?.(response, context)
-      throw buildError(response)
+      throw new AuthorizedFetchError(response)
     }
 
     if (response.status === 401) {
       clearAuth()
       onUnauthorized?.(response, context)
-      throw buildError(response)
+      throw new AuthorizedFetchError(response)
     }
 
     return response
