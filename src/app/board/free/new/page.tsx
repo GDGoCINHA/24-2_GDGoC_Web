@@ -15,6 +15,7 @@ import {
   DuskField
 } from '@/components/ui/dusk/DuskForm'
 import { BOARD_MENUS } from '@/components/board/boardMenus'
+import ForbiddenScreen from '@/components/ui/dusk/ForbiddenScreen'
 import { GdgSiteHeader } from '@/components/ui/design-system'
 import { useAuth } from '@/hooks/useAuth'
 import { useAuthenticatedApi } from '@/hooks/useAuthenticatedApi'
@@ -75,6 +76,9 @@ export default function FreeBoardNewPage() {
 
   // 공지·행사가 CORE 이상인 것과 다르다. 자유게시판은 회원이면 누구나 쓴다.
   if (!hasAtLeast(user?.userRole, 'MEMBER')) {
+    // 비로그인은 권한 부족이 아니다. 정적 HTML 도 user 없이 그려지므로 403 화면이 깜빡이지 않게 가른다.
+    if (user) return <ForbiddenScreen description="글쓰기 권한이 없습니다." />
+
     return (
       <main className="min-h-screen px-6 py-16 text-center">
         <p className="text-base text-dusk-ink-600">글쓰기 권한이 없습니다.</p>

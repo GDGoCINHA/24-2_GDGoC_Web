@@ -4,6 +4,8 @@ import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { useEffect, useState } from 'react'
 
+import ForbiddenScreen from '@/components/ui/dusk/ForbiddenScreen'
+import { isPermissionDenied } from '@/lib/api/permissionDenied'
 import { formatActivityDate } from '@/components/club/clubDate'
 import { ClubSiteHeader } from '@/components/club/ClubSiteHeader'
 import { ClubActivityStatusTag, ClubBackLink, KakaoShareButton } from '@/components/club/ClubUi'
@@ -26,6 +28,7 @@ export default function ClubActivityPage() {
   const { apiClient } = useAuthenticatedApi()
   const [activity, setActivity] = useState<ClubActivityDetail | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [forbidden, setForbidden] = useState(false)
 
   useEffect(() => {
     if (!clubId || !activityId) {
@@ -37,8 +40,13 @@ export default function ClubActivityPage() {
         setActivity(data)
         setError(null)
       })
-      .catch((err) => setError(readClubError(err, '활동 기록을 불러오지 못했어요.')))
+      .catch((err) => {
+        setForbidden(isPermissionDenied(err))
+        setError(readClubError(err, '활동 기록을 불러오지 못했어요.'))
+      })
   }, [apiClient, clubId, activityId])
+
+  if (forbidden) return <ForbiddenScreen description={error} />
 
   if (error || !activity) {
     return (

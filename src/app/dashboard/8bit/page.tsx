@@ -3,6 +3,8 @@
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 
+import ForbiddenScreen from '@/components/ui/dusk/ForbiddenScreen'
+import { isPermissionDenied } from '@/lib/api/permissionDenied'
 import { useAuthenticatedApi } from '@/hooks/useAuthenticatedApi'
 import { unwrapApiResponse } from '@/utils/api/unwrap'
 
@@ -41,6 +43,7 @@ export default function Dashboard8BitPage() {
   const [scores, setScores] = useState<Rhythm8BeatScoreRow[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [forbidden, setForbidden] = useState(false)
 
   useEffect(() => {
     let isMounted = true
@@ -70,8 +73,9 @@ export default function Dashboard8BitPage() {
           setScores(Array.isArray(nextScores) ? nextScores : [])
           setError(null)
         }
-      } catch {
+      } catch (err) {
         if (isMounted) {
+          if (isPermissionDenied(err)) setForbidden(true)
           setError('8bit 순위표를 불러오지 못했습니다.')
         }
       } finally {
@@ -92,6 +96,8 @@ export default function Dashboard8BitPage() {
       window.clearInterval(intervalId)
     }
   }, [authorizedFetch])
+
+  if (forbidden) return <ForbiddenScreen />
 
   return (
     <main className="min-h-screen bg-black px-6 py-10 text-white pc:px-10">

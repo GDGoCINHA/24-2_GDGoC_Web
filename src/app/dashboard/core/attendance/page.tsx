@@ -2,6 +2,9 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
+import { readClubError } from '@/services/club/clubClient'
+import ForbiddenScreen from '@/components/ui/dusk/ForbiddenScreen'
+import { isPermissionDenied } from '@/lib/api/permissionDenied'
 import Loader from '@/components/ui/common/Loader'
 import AdminCategoryNav from '@/components/admin/dashboard/AdminCategoryNav'
 import AdminHeader from '@/components/admin/dashboard/AdminHeader'
@@ -190,6 +193,7 @@ export default function DashboardCoreAttendancePage() {
   const [deleting, setDeleting] = useState(false)
   const [downloading, setDownloading] = useState<'daily' | 'matrix' | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [forbidden, setForbidden] = useState(false)
 
   const effectiveTeamParam = useMemo(() => {
     if (!canSelectTeam) return undefined
@@ -221,6 +225,7 @@ export default function DashboardCoreAttendancePage() {
         return nextTeams.some((team) => team.id === prev) ? prev : 'ALL'
       })
     } catch (e: any) {
+      if (isPermissionDenied(e)) setForbidden(true)
       setDates([])
       setTeams([])
       setMembers([])
@@ -396,8 +401,8 @@ export default function DashboardCoreAttendancePage() {
         anchor.click()
         anchor.remove()
         window.URL.revokeObjectURL(url)
-      } catch {
-        alert('CSV 다운로드에 실패했습니다.')
+      } catch (err) {
+        alert(readClubError(err, 'CSV 다운로드에 실패했습니다.'))
       } finally {
         setDownloading(null)
       }
@@ -415,6 +420,8 @@ export default function DashboardCoreAttendancePage() {
     },
     { label: '결석', value: summary?.absent ?? 0, tone: STATUS_META.ABSENT.badgeClassName }
   ]
+
+  if (forbidden) return <ForbiddenScreen />
 
   return (
     <main className={ADMIN_PAGE}>

@@ -3,6 +3,8 @@
 import { useRouter, useSearchParams } from 'next/navigation'
 import { type FormEvent, useEffect, useState } from 'react'
 
+import ForbiddenScreen from '@/components/ui/dusk/ForbiddenScreen'
+import { isPermissionDenied } from '@/lib/api/permissionDenied'
 import { fromKstInputValue, toKstInputValue } from '@/components/club/clubDate'
 import { clubBackTarget, isFromManage } from '@/components/club/clubNav'
 import { ClubBackLink } from '@/components/club/ClubUi'
@@ -45,6 +47,7 @@ export default function ClubScheduleEditPage() {
   const [description, setDescription] = useState('')
   const [loaded, setLoaded] = useState(!isEdit)
   const [blocked, setBlocked] = useState<string | null>(null)
+  const [forbidden, setForbidden] = useState(false)
   const [message, setMessage] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
@@ -67,7 +70,10 @@ export default function ClubScheduleEditPage() {
         setOnlineLink(found.onlineLink ?? '')
         setDescription(found.description ?? '')
       })
-      .catch((err) => setBlocked(readClubError(err, '일정을 불러오지 못했어요.')))
+      .catch((err) => {
+        setForbidden(isPermissionDenied(err))
+        setBlocked(readClubError(err, '일정을 불러오지 못했어요.'))
+      })
       .finally(() => setLoaded(true))
   }, [apiClient, clubId, scheduleId])
 
@@ -115,6 +121,8 @@ export default function ClubScheduleEditPage() {
       setBusy(false)
     }
   }
+
+  if (forbidden) return <ForbiddenScreen description={blocked} />
 
   return (
     <main className="min-h-screen">

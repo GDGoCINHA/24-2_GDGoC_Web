@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useCallback, useEffect, useState } from 'react'
 
+import { readClubError } from '@/services/club/clubClient'
 import { AttachmentList } from '@/components/board/AttachmentList'
 import { BoardContent } from '@/components/board/BoardContent'
 import EventApplicationSection from '@/components/eventApplication/EventApplicationSection'
@@ -80,8 +81,8 @@ export default function EventBoardDetailPage() {
     try {
       await deleteEvent(apiClient, id)
       router.push('/board/events/')
-    } catch {
-      alert('삭제에 실패했습니다.')
+    } catch (err) {
+      alert(readClubError(err, '삭제에 실패했습니다.'))
     } finally {
       setDeleting(false)
     }

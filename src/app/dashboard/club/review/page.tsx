@@ -4,6 +4,8 @@ import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { useCallback, useEffect, useState } from 'react'
 
+import ForbiddenScreen from '@/components/ui/dusk/ForbiddenScreen'
+import { isPermissionDenied } from '@/lib/api/permissionDenied'
 import { ClubAdminFrame } from '@/components/club/admin/ClubAdminFrame'
 import {
   ADMIN_ACCENT_BUTTON,
@@ -41,6 +43,7 @@ export default function ClubReviewPage() {
   const [reason, setReason] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [forbidden, setForbidden] = useState(false)
 
   const load = useCallback(() => {
     fetchReviewQueue(apiClient, { status: 'PENDING', clubId: clubIdParam })
@@ -53,7 +56,10 @@ export default function ClubReviewPage() {
             : (list[0]?.activityId ?? null)
         )
       })
-      .catch((err) => setError(readClubError(err, '검토 목록을 불러오지 못했어요.')))
+      .catch((err) => {
+        if (isPermissionDenied(err)) setForbidden(true)
+        setError(readClubError(err, '검토 목록을 불러오지 못했어요.'))
+      })
   }, [apiClient, clubIdParam])
 
   useEffect(load, [load])
@@ -86,6 +92,8 @@ export default function ClubReviewPage() {
       setBusy(false)
     }
   }
+
+  if (forbidden) return <ForbiddenScreen />
 
   return (
     <ClubAdminFrame

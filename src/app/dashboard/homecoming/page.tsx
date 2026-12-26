@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
+import ForbiddenScreen from '@/components/ui/dusk/ForbiddenScreen'
+import { isPermissionDenied } from '@/lib/api/permissionDenied'
 import AdminHeader from '@/components/admin/dashboard/AdminHeader'
 import HomecomingConsentPanel from '@/components/homecoming/HomecomingConsentPanel'
 import HomecomingEditModal from '@/components/homecoming/HomecomingEditModal'
@@ -74,6 +76,7 @@ export default function HomecomingAdminPage() {
   const [query, setQuery] = useState('')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [forbidden, setForbidden] = useState(false)
   const [editing, setEditing] = useState<HomecomingApplication | null>(null)
 
   const load = useCallback(async () => {
@@ -90,6 +93,7 @@ export default function HomecomingAdminPage() {
       setRows(list)
       setSummary(sum)
     } catch (e) {
+      if (isPermissionDenied(e)) setForbidden(true)
       setError(readErrorMessage(e))
     } finally {
       setLoading(false)
@@ -141,6 +145,8 @@ export default function HomecomingAdminPage() {
       setError(readErrorMessage(e))
     }
   }
+
+  if (forbidden) return <ForbiddenScreen />
 
   return (
     <main className={ADMIN_PAGE}>

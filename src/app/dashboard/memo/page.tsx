@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
+import ForbiddenScreen from '@/components/ui/dusk/ForbiddenScreen'
+import { isPermissionDenied } from '@/lib/api/permissionDenied'
 import Loader from '@/components/ui/common/Loader'
 import { useAuth } from '@/hooks/useAuth'
 import { useAuthenticatedApi } from '@/hooks/useAuthenticatedApi'
@@ -45,6 +47,7 @@ export default function DashboardMemoPage() {
   const [retrying, setRetrying] = useState(false)
 
   const [error, setError] = useState<string | null>(null)
+  const [forbidden, setForbidden] = useState(false)
   const [semester, setSemester] = useState<string>('')
   const [subject, setSubject] = useState('')
   const [body, setBody] = useState('')
@@ -69,6 +72,7 @@ export default function DashboardMemoPage() {
       setSubject((data.lastSubject || data.defaultSubject || '').trim())
       setBody((data.lastBody || data.defaultBody || '').trim())
     } catch (e: any) {
+      if (isPermissionDenied(e)) setForbidden(true)
       const message = e?.response?.data?.message || '기본 문구 조회에 실패했습니다.'
       setError(message)
     } finally {
@@ -130,6 +134,8 @@ export default function DashboardMemoPage() {
       setRetrying(false)
     }
   }
+
+  if (forbidden) return <ForbiddenScreen />
 
   return (
     <div className="min-h-screen bg-black px-6 py-8 text-white pc:px-10">

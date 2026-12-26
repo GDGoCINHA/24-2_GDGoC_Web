@@ -1,8 +1,10 @@
 'use client'
 
 import { useRouter, useSearchParams } from 'next/navigation'
-import { type FormEvent, useEffect, useMemo, useState } from 'react'
+import { type FormEvent, useEffect, useMemo, useRef, useState } from 'react'
 
+import ForbiddenScreen from '@/components/ui/dusk/ForbiddenScreen'
+import { isPermissionDenied } from '@/lib/api/permissionDenied'
 import { formatScheduleTime, kstDateOf } from '@/components/club/clubDate'
 import { clubBackTarget, isFromManage } from '@/components/club/clubNav'
 import { ClubBackLink } from '@/components/club/ClubUi'
@@ -76,6 +78,9 @@ export default function ClubActivityEditPage() {
 
   const [loaded, setLoaded] = useState(!isEdit)
   const [blocked, setBlocked] = useState<string | null>(null)
+  const [forbidden, setForbidden] = useState(false)
+  /** 명단을 한 번이라도 받았으면 작성 중일 수 있다. 그 뒤의 403 으로 화면을 바꾸면 적던 내용이 사라진다. */
+  const rosterLoadedRef = useRef(false)
   const [rosterError, setRosterError] = useState<string | null>(null)
   const [message, setMessage] = useState<string | null>(null)
   const [uploading, setUploading] = useState(false)
@@ -102,7 +107,10 @@ export default function ClubActivityEditPage() {
           Object.fromEntries((activity.attendance ?? []).map((row) => [row.userId, row.attended]))
         )
       })
-      .catch((err) => setBlocked(readClubError(err, '기록을 불러오지 못했어요.')))
+      .catch((err) => {
+        setForbidden(isPermissionDenied(err))
+        setBlocked(readClubError(err, '기록을 불러오지 못했어요.'))
+      })
       .finally(() => setLoaded(true))
   }, [apiClient, clubId, activityId])
 
@@ -140,10 +148,13 @@ export default function ClubActivityEditPage() {
     setRosterError(null)
     fetchActivityRoster(apiClient, clubId, activityDate, scheduleId)
       .then((data) => {
-        if (!cancelled) setRoster(data)
+        if (cancelled) return
+        rosterLoadedRef.current = true
+        setRoster(data)
       })
       .catch((err) => {
         if (cancelled) return
+        if (!rosterLoadedRef.current) setForbidden(isPermissionDenied(err))
         setRoster(null)
         setRosterError(readClubError(err, '명단을 불러오지 못했어요.'))
       })
@@ -244,6 +255,8 @@ export default function ClubActivityEditPage() {
       : isEdit
         ? '수정하기'
         : '제출하기'
+
+  if (forbidden) return <ForbiddenScreen description={blocked ?? rosterError} />
 
   return (
     <main className="min-h-screen">

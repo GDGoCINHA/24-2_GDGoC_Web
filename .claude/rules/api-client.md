@@ -27,6 +27,10 @@ static export는 Route Handler(`src/app/api/**/route.ts`)를 지원하지 않는
 
 인증이 필요한 요청은 `src/lib/api/authorizedClient.ts`(axios) 또는 `authorizedFetch.ts`를 쓴다. `axios`를 새로 생성해 직접 호출하지 않는다 — **토큰 주입과 401 재발급 인터셉터를 우회하게 된다.**
 
+## 403 은 요청한 화면이 처리한다
+
+인증 클라이언트는 403 에 알림도 이동도 하지 않는다. 자기 요청의 403 에 표시만 남기고 에러를 그대로 던진다. 화면에서 어떻게 보여줄지는 `forbidden.md` 를 따른다.
+
 ## 백엔드 응답은 래퍼에 싸여 온다
 
 모든 API는 다음 형태로 감싸여 온다. `data`를 바로 쓰지 말고 이 래퍼를 벗겨야 한다.

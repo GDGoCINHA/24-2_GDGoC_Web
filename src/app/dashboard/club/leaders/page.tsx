@@ -3,6 +3,8 @@
 import Link from 'next/link'
 import { useCallback, useEffect, useState } from 'react'
 
+import ForbiddenScreen from '@/components/ui/dusk/ForbiddenScreen'
+import { isPermissionDenied } from '@/lib/api/permissionDenied'
 import { ClubAdminFrame } from '@/components/club/admin/ClubAdminFrame'
 import { ClubTermCard } from '@/components/club/admin/ClubTermCard'
 import {
@@ -20,13 +22,17 @@ const CARD =
 export default function ClubLeadersPage() {
   const { apiClient } = useAuthenticatedApi()
   const [pending, setPending] = useState<ClubSummary[]>([])
+  const [forbidden, setForbidden] = useState(false)
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState<string | null>(null)
 
   const load = useCallback(() => {
     fetchClubs(apiClient, { status: 'PENDING', size: 100 })
       .then(({ items }) => setPending(items))
-      .catch((err) => setMessage(readClubError(err)))
+      .catch((err) => {
+        if (isPermissionDenied(err)) setForbidden(true)
+        setMessage(readClubError(err))
+      })
   }, [apiClient])
 
   useEffect(load, [load])
@@ -44,6 +50,8 @@ export default function ClubLeadersPage() {
       setBusy(false)
     }
   }
+
+  if (forbidden) return <ForbiddenScreen />
 
   return (
     <ClubAdminFrame eyebrow="Clubs" title="개설 승인 · 기수" current="개설 승인·기수">

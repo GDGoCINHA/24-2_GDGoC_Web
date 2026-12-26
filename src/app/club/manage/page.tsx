@@ -4,6 +4,8 @@ import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { useCallback, useEffect, useState } from 'react'
 
+import ForbiddenScreen from '@/components/ui/dusk/ForbiddenScreen'
+import { isPermissionDenied } from '@/lib/api/permissionDenied'
 import { ClubFixRequestSection } from '@/components/club/ClubFixRequestSection'
 import { FROM_MANAGE_PARAM } from '@/components/club/clubNav'
 import { ClubBackLink, ClubLeaderTag } from '@/components/club/ClubUi'
@@ -39,6 +41,7 @@ export default function ClubManagePage() {
   const [applicants, setApplicants] = useState<ClubMember[]>([])
   const [members, setMembers] = useState<ClubMember[]>([])
   const [error, setError] = useState<string | null>(null)
+  const [forbidden, setForbidden] = useState(false)
   const [busy, setBusy] = useState(false)
 
   const load = useCallback(() => {
@@ -54,7 +57,10 @@ export default function ClubManagePage() {
         setMembers(active)
         setError(null)
       })
-      .catch((err) => setError(readClubError(err, '관리 화면을 불러오지 못했어요.')))
+      .catch((err) => {
+        setForbidden(isPermissionDenied(err))
+        setError(readClubError(err, '관리 화면을 불러오지 못했어요.'))
+      })
   }, [apiClient, clubId])
 
   useEffect(load, [load])
@@ -83,6 +89,9 @@ export default function ClubManagePage() {
       setBusy(false)
     }
   }
+
+  // 이미 열린 뒤(리더를 넘긴 직후 등)에는 화면을 통째로 바꾸지 않는다.
+  if (forbidden && !club) return <ForbiddenScreen description={error} />
 
   if (error || !club) {
     return (

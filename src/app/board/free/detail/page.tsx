@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useCallback, useEffect, useState } from 'react'
 
+import { readClubError } from '@/services/club/clubClient'
 import { AttachmentList } from '@/components/board/AttachmentList'
 import { BoardContent } from '@/components/board/BoardContent'
 import { DUSK_GHOST_BUTTON } from '@/components/ui/dusk/DuskForm'
@@ -95,8 +96,8 @@ export default function FreeBoardDetailPage() {
     try {
       await deleteFreePost(apiClient, id)
       router.push('/board/free/')
-    } catch {
-      alert('삭제에 실패했습니다.')
+    } catch (err) {
+      alert(readClubError(err, '삭제에 실패했습니다.'))
     } finally {
       setDeleting(false)
     }

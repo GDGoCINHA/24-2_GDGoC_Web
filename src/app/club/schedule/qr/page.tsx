@@ -3,6 +3,8 @@
 import { useSearchParams } from 'next/navigation'
 import { useCallback, useEffect, useState } from 'react'
 
+import ForbiddenScreen from '@/components/ui/dusk/ForbiddenScreen'
+import { isPermissionDenied } from '@/lib/api/permissionDenied'
 import { formatScheduleTime } from '@/components/club/clubDate'
 import { clubBackTarget, isFromManage } from '@/components/club/clubNav'
 import { ClubBackLink } from '@/components/club/ClubUi'
@@ -29,6 +31,7 @@ export default function ClubScheduleQrPage() {
   const [url, setUrl] = useState('')
   const [remaining, setRemaining] = useState(0)
   const [error, setError] = useState<string | null>(null)
+  const [forbidden, setForbidden] = useState(false)
 
   const refreshToken = useCallback(async () => {
     try {
@@ -39,6 +42,7 @@ export default function ClubScheduleQrPage() {
       setRemaining(issued.expiresInSeconds)
       setError(null)
     } catch (err) {
+      setForbidden(isPermissionDenied(err))
       setError(readClubError(err, 'QR 을 만들지 못했어요. 이 소모임의 리더만 띄울 수 있어요.'))
     }
   }, [apiClient, scheduleId])
@@ -74,6 +78,9 @@ export default function ClubScheduleQrPage() {
       </main>
     )
   }
+
+  // 한 번이라도 QR 을 띄운 뒤의 실패는 화면을 두고 아래 문구로만 알린다.
+  if (forbidden && !svg) return <ForbiddenScreen description={error} />
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-center gap-5 px-6 py-10">

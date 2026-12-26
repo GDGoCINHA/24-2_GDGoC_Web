@@ -3,6 +3,7 @@
 import type { AxiosInstance } from 'axios'
 import { useEffect, useState } from 'react'
 
+import { readClubError } from '@/services/club/clubClient'
 import {
   DuskField,
   DUSK_CANCEL_BUTTON,
@@ -221,8 +222,8 @@ function PeriodEditor({
       })
       apply(saved)
       setMessage('저장했습니다. 지원 판정과 안내 문구에 바로 반영됩니다.')
-    } catch {
-      setError('저장에 실패했습니다.')
+    } catch (err) {
+      setError(readClubError(err, '저장에 실패했습니다.'))
     } finally {
       setSaving(false)
     }
@@ -246,8 +247,8 @@ function PeriodEditor({
       const restored = await clearRecruitPeriod(apiClient, recruitType)
       apply(restored)
       setMessage('서버 설정값으로 되돌렸습니다.')
-    } catch {
-      setError('되돌리지 못했습니다.')
+    } catch (err) {
+      setError(readClubError(err, '되돌리지 못했습니다.'))
     } finally {
       setSaving(false)
     }

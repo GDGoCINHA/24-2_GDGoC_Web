@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useCallback, useEffect, useState } from 'react'
 
+import ForbiddenScreen from '@/components/ui/dusk/ForbiddenScreen'
 import { AttachmentUploader, type AttachmentDraft } from '@/components/board/AttachmentUploader'
 import { BoardFormHeader } from '@/components/board/BoardPageHeader'
 import {
@@ -151,11 +152,7 @@ export default function NoticeBoardEditPage() {
   }, [apiClient, attachments, category, content, id, isPublished, router, title])
 
   if (!canManage) {
-    return (
-      <main className="min-h-screen px-6 py-16 text-center">
-        <p className="text-base text-dusk-ink-600">수정 권한이 없습니다.</p>
-      </main>
-    )
+    return <ForbiddenScreen description="수정 권한이 없습니다." />
   }
 
   if (loading) {
@@ -163,11 +160,7 @@ export default function NoticeBoardEditPage() {
   }
 
   if (forbidden) {
-    return (
-      <main className="min-h-screen px-6 py-16 text-center">
-        <p className="text-base text-dusk-ink-600">본인이 쓴 공지만 수정할 수 있습니다.</p>
-      </main>
-    )
+    return <ForbiddenScreen description="본인이 쓴 공지만 수정할 수 있습니다." />
   }
 
   if (loadError) {

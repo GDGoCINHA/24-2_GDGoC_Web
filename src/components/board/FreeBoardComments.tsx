@@ -3,6 +3,7 @@
 import type { AxiosInstance } from 'axios'
 import { useCallback, useEffect, useState } from 'react'
 
+import { readClubError } from '@/services/club/clubClient'
 import { useAuth } from '@/hooks/useAuth'
 import {
   createFreeComment,
@@ -93,8 +94,8 @@ export function FreeBoardComments({ postId, apiClient }: FreeBoardCommentsProps)
         setReplyInput('')
         setReplyTo(null)
         reload()
-      } catch {
-        alert('댓글 작성에 실패했습니다.')
+      } catch (err) {
+        alert(readClubError(err, '댓글 작성에 실패했습니다.'))
       } finally {
         setSubmitting(false)
       }
@@ -111,8 +112,8 @@ export function FreeBoardComments({ postId, apiClient }: FreeBoardCommentsProps)
         setEditingId(null)
         setEditInput('')
         reload()
-      } catch {
-        alert('댓글 수정에 실패했습니다.')
+      } catch (err) {
+        alert(readClubError(err, '댓글 수정에 실패했습니다.'))
       } finally {
         setSubmitting(false)
       }
@@ -126,8 +127,8 @@ export function FreeBoardComments({ postId, apiClient }: FreeBoardCommentsProps)
       try {
         await deleteFreeComment(apiClient, commentId)
         reload()
-      } catch {
-        alert('댓글 삭제에 실패했습니다.')
+      } catch (err) {
+        alert(readClubError(err, '댓글 삭제에 실패했습니다.'))
       }
     },
     [apiClient, reload]

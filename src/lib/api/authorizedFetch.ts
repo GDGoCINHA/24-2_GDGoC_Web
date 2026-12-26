@@ -17,7 +17,6 @@ export interface AuthorizedFetchOptions {
   baseURL?: string
   clearAuth: () => void
   requestAccessTokenRefresh: () => Promise<void>
-  onForbidden?: (response: Response, ctx: FetchContext) => void
   onUnauthorized?: (response: Response | unknown, ctx: FetchContext) => void
 }
 
@@ -69,16 +68,21 @@ const makeRequest = (
   }
 }
 
-const buildError = (response: Response): Error => {
-  const err = new Error(`Request failed with status ${response.status}`)
-  return err
+/** 요청 자체가 거절됐을 때만 던진다. 토큰 갱신 실패는 갱신 요청의 에러가 그대로 나간다. */
+export class AuthorizedFetchError extends Error {
+  readonly status: number
+
+  constructor(response: Response) {
+    super(`Request failed with status ${response.status}`)
+    this.name = 'AuthorizedFetchError'
+    this.status = response.status
+  }
 }
 
 export const createAuthorizedFetch = ({
   baseURL,
   clearAuth,
   requestAccessTokenRefresh,
-  onForbidden,
   onUnauthorized
 }: AuthorizedFetchOptions): AuthorizedFetcher => {
   return async (input, init) => {
@@ -105,14 +109,13 @@ export const createAuthorizedFetch = ({
     }
 
     if (response.status === 403) {
-      onForbidden?.(response, context)
-      throw buildError(response)
+      throw new AuthorizedFetchError(response)
     }
 
     if (response.status === 401) {
       clearAuth()
       onUnauthorized?.(response, context)
-      throw buildError(response)
+      throw new AuthorizedFetchError(response)
     }
 
     return response

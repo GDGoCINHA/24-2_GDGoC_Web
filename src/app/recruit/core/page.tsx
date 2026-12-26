@@ -5,6 +5,8 @@ import { useRouter } from 'next/navigation'
 
 import Link from 'next/link'
 
+import { isPermissionDenied } from '@/lib/api/permissionDenied'
+import { readClubError } from '@/services/club/clubClient'
 import { RecruitScheduleCard } from '@/components/recruit/RecruitScheduleCard'
 import { PrivacyPolicyNotice } from '@/components/ui/common/PrivacyPolicyNotice'
 import {
@@ -261,7 +263,12 @@ export default function RecruitCore() {
           router.replace('/recruit/core/completed')
         } else {
           console.error('[코어 리크루팅] 기본 정보 불러오기에 실패했습니다.', error)
-          setPrefillError('기본 정보를 불러오지 못했습니다. 직접 입력해주세요.')
+          // 기간 밖이면 403 이고 이유가 문구에 있다. 그 밖의 실패는 직접 입력하면 된다.
+          setPrefillError(
+            isPermissionDenied(error)
+              ? readClubError(error)
+              : '기본 정보를 불러오지 못했습니다. 직접 입력해주세요.'
+          )
         }
       }
     }
@@ -444,7 +451,7 @@ export default function RecruitCore() {
         alert('이미 지원이 완료되었습니다.')
         router.replace('/recruit/core/completed')
       } else {
-        alert('지원서 제출 중 오류가 발생했습니다.')
+        alert(readClubError(error, '지원서 제출 중 오류가 발생했습니다.'))
       }
     } finally {
       setIsSubmitting(false)

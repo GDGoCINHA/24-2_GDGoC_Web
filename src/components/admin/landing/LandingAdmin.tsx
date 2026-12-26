@@ -2,6 +2,9 @@
 
 import { useCallback, useEffect, useState } from 'react'
 
+import ForbiddenScreen from '@/components/ui/dusk/ForbiddenScreen'
+import { isPermissionDenied } from '@/lib/api/permissionDenied'
+import { readClubError } from '@/services/club/clubClient'
 import { SchedulePanel } from '@/components/admin/landing/SchedulePanel'
 import {
   AboutPanel,
@@ -63,6 +66,7 @@ export default function LandingAdmin() {
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [forbidden, setForbidden] = useState(false)
   const [tabsOverflow, setTabsOverflow] = useState(false)
 
   /**
@@ -89,8 +93,10 @@ export default function LandingAdmin() {
         // 초안에는 그 칸이 없어서, 그대로 넣으면 편집 화면이 빈 값으로 깨진다.
         if (alive && draft) setDocument(mergeLandingContent(draft))
       })
-      .catch(() => {
-        if (alive) setError('초안을 불러오지 못했습니다. 기본값에서 시작합니다.')
+      .catch((err) => {
+        if (!alive) return
+        if (isPermissionDenied(err)) setForbidden(true)
+        else setError('초안을 불러오지 못했습니다. 기본값에서 시작합니다.')
       })
       .finally(() => {
         if (alive) setLoading(false)
@@ -115,8 +121,8 @@ export default function LandingAdmin() {
       await saveLandingDraft(apiClient, document)
       setDirty(false)
       setMessage('초안을 저장했습니다. 방문자에게 나가려면 발행을 눌러 주세요.')
-    } catch {
-      setError('저장에 실패했습니다. 입력값을 확인해 주세요.')
+    } catch (err) {
+      setError(readClubError(err, '저장에 실패했습니다. 입력값을 확인해 주세요.'))
     } finally {
       setBusy(false)
     }
@@ -134,8 +140,8 @@ export default function LandingAdmin() {
     try {
       await publishLandingContent(apiClient)
       setMessage('발행했습니다. 온보딩을 새로 열면 반영된 내용이 보입니다.')
-    } catch {
-      setError('발행에 실패했습니다.')
+    } catch (err) {
+      setError(readClubError(err, '발행에 실패했습니다.'))
     } finally {
       setBusy(false)
     }
@@ -151,6 +157,8 @@ export default function LandingAdmin() {
     faq: `${document.faqs.length}개`,
     contact: document.semesterLabel
   }
+
+  if (forbidden) return <ForbiddenScreen />
 
   if (loading) {
     return (

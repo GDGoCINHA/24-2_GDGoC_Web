@@ -4,6 +4,8 @@ import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useCallback, useEffect, useState } from 'react'
 
+import ForbiddenScreen from '@/components/ui/dusk/ForbiddenScreen'
+import { isPermissionDenied } from '@/lib/api/permissionDenied'
 import { ClubAdminFrame } from '@/components/club/admin/ClubAdminFrame'
 import { KakaoShareButton } from '@/components/club/ClubUi'
 import { WEEK_LABEL } from '@/components/club/ClubCompletionTab'
@@ -65,6 +67,7 @@ export default function ClubTeamPage() {
   const [data, setData] = useState<ClubCompletion | null>(null)
   const [term, setTerm] = useState<ClubTerm | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [forbidden, setForbidden] = useState(false)
   const [busy, setBusy] = useState(false)
   const [memo, setMemo] = useState('')
   const [editingPeriod, setEditingPeriod] = useState(false)
@@ -80,13 +83,19 @@ export default function ClubTeamPage() {
           .then((terms) => setTerm(terms.find((t) => t.id === detail.termId) ?? null))
           .catch(() => setTerm(null))
       })
-      .catch((err) => setError(readClubError(err, '소모임을 불러오지 못했어요.')))
+      .catch((err) => {
+        if (isPermissionDenied(err)) setForbidden(true)
+        setError(readClubError(err, '소모임을 불러오지 못했어요.'))
+      })
     fetchClubCompletion(apiClient, clubId)
       .then((next) => {
         setData(next)
         setMemo((prev) => prev || next.completionMemo || '')
       })
-      .catch((err) => setError(readClubError(err, '완주 현황을 불러오지 못했어요.')))
+      .catch((err) => {
+        if (isPermissionDenied(err)) setForbidden(true)
+        setError(readClubError(err, '완주 현황을 불러오지 못했어요.'))
+      })
   }, [apiClient, clubId])
 
   useEffect(load, [load])
@@ -103,6 +112,8 @@ export default function ClubTeamPage() {
       setBusy(false)
     }
   }
+
+  if (forbidden) return <ForbiddenScreen />
 
   if (!clubId) {
     return (
